@@ -1,0 +1,611 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BookNook</title>
+  <style>
+    :root { --bgTop:#ffd9ea; --bgBottom:#ffeef6; --card:#fff0f7; --muted:#8a4b73; --text:#5f2247; --ok:#16a34a; --warn:#d97706; --danger:#dc2626; --accent:#ec4899; --line:#f3b5d3; --input:#fff8fc; --inputLine:#f2a6cb; --dayA:#ffd6ea; --dayB:#ffc1e0; --dayC:#f7a8d2; --shadow:rgba(236,72,153,0.15); --deco:#db2777; }
+    body[data-theme="lavender"] { --bgTop:#ece5ff; --bgBottom:#f6f2ff; --card:#f4eeff; --muted:#67508f; --text:#44305f; --accent:#8b5cf6; --line:#d7c4ff; --input:#faf7ff; --inputLine:#c9b0ff; --dayA:#e5d8ff; --dayB:#d8c5ff; --dayC:#ccb3ff; --shadow:rgba(139,92,246,0.18); --deco:#7c3aed; }
+    body[data-theme="yellow"] { --bgTop:#fff4cc; --bgBottom:#fff9e8; --card:#fffbea; --muted:#8d6a1d; --text:#5a4715; --accent:#eab308; --line:#f1d98d; --input:#fffef7; --inputLine:#eecf6f; --dayA:#fff0b3; --dayB:#ffe48a; --dayC:#ffd866; --shadow:rgba(234,179,8,0.2); --deco:#ca8a04; }
+    body[data-theme="blue"] { --bgTop:#dff1ff; --bgBottom:#eef8ff; --card:#ecf6ff; --muted:#3b6387; --text:#1f4463; --accent:#3b82f6; --line:#bcdcff; --input:#f6fbff; --inputLine:#93c5fd; --dayA:#d7ecff; --dayB:#c2e2ff; --dayC:#abd7ff; --shadow:rgba(59,130,246,0.18); --deco:#2563eb; }
+    * { box-sizing: border-box; }
+    body { margin:0; font-family: Inter, Arial, sans-serif; background: linear-gradient(180deg,var(--bgTop),var(--bgBottom)); color:var(--text); }
+    .wrap { max-width: 1100px; margin: 24px auto; padding: 0 16px; }
+    .card { background: var(--card); border:1px solid var(--line); border-radius: 14px; padding: 16px; margin-bottom: 16px; box-shadow: 0 8px 24px var(--shadow); }
+    h1,h2,h3 { margin: 0 0 12px; }
+    h1 { font-size: 28px; }
+    h2 { font-size: 20px; }
+    .grid { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit,minmax(220px,1fr)); }
+    input, select, textarea, button {
+      width: 100%; margin-top: 6px; border-radius: 10px; border:1px solid var(--inputLine); background:var(--input); color:var(--text); padding:10px;
+    }
+    textarea { min-height: 74px; resize: vertical; }
+    button { cursor: pointer; border-color:var(--accent); background:var(--accent); color:#fff; font-weight: 600; }
+    button.secondary { background:var(--input); border-color:var(--inputLine); color:var(--text); }
+    button.warn { background:#fb7185; border-color:#e11d48; color:#fff; }
+    .row { display:flex; gap:8px; align-items:center; }
+    .muted { color: var(--muted); font-size: 14px; }
+    .pill { display:inline-block; border-radius:999px; padding:2px 8px; border:1px solid var(--inputLine); background:var(--input); font-size:12px; }
+    .ok { color: var(--ok); } .warnText { color: var(--warn); } .danger { color: var(--danger); }
+    table { width:100%; border-collapse: collapse; }
+    th,td { border-bottom:1px solid var(--line); text-align:left; padding:10px 6px; vertical-align: top; }
+    code { background:#fff8fc; padding:2px 6px; border-radius:6px; border:1px solid var(--line); }
+    .scheduleTitle { display:flex; align-items:center; gap:8px; font-size:28px; letter-spacing:1px; }
+    .weekGrid { display:grid; grid-template-columns: repeat(auto-fit,minmax(220px,1fr)); gap:12px; }
+    .dayCard {
+      position:relative; border-radius:16px; padding:12px; border:1px solid var(--inputLine);
+      background: linear-gradient(180deg,var(--dayA),var(--dayB));
+      min-height: 210px;
+    }
+    .dayCard:nth-child(2n){ background: linear-gradient(180deg,var(--dayB),var(--dayC)); }
+    .dayHead { display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; font-weight:700; gap:8px; }
+    .dayTitle { flex:1; }
+    .dayEmoji { font-size:16px; line-height:1; color:var(--deco); }
+    .dayDate { font-size:13px; color:var(--muted); }
+    .dayList { margin:0; padding-left:18px; }
+    .dayList li { margin-bottom:6px; font-size:14px; color:var(--text); }
+    .scheduleBtn { margin-top:8px; background:transparent; color:var(--text); border:1px dashed var(--accent); }
+    .eventLine { display:flex; align-items:flex-start; justify-content:space-between; gap:8px; }
+    .eventText { flex:1; }
+    .eventBtn { width:auto; margin-top:0; padding:4px 8px; font-size:12px; border-radius:8px; }
+    .eventLine.booked .eventText { font-weight:600; }
+    .bookedMark { color:var(--accent); font-size:12px; margin-left:6px; white-space:nowrap; }
+    .jump { animation: jumpCard 420ms ease; }
+    .fadePop { animation: fadePop 520ms ease; }
+    .weekUserGrid { display:grid; grid-template-columns: repeat(auto-fit,minmax(220px,1fr)); gap:10px; margin-top:10px; }
+    .miniDay { border:1px solid var(--line); border-radius:12px; padding:10px; background:var(--input); }
+    .miniDay h4 { margin:0 0 8px; font-size:14px; }
+    .miniDay ul { margin:0; padding-left:16px; }
+    .miniDay li { margin-bottom:6px; font-size:13px; }
+    @keyframes jumpCard {
+      0% { transform: translateY(0); }
+      30% { transform: translateY(-8px); }
+      60% { transform: translateY(2px); }
+      100% { transform: translateY(0); }
+    }
+    @keyframes fadePop {
+      0% { opacity:0; transform: scale(0.95); }
+      100% { opacity:1; transform: scale(1); }
+    }
+    .statusLine { margin-top:8px; font-size:14px; color:var(--muted); }
+    .quickActions { display:grid; grid-template-columns: repeat(auto-fit,minmax(180px,1fr)); gap:8px; }
+    .themeButtons { display:grid; grid-template-columns: repeat(auto-fit,minmax(140px,1fr)); gap:8px; margin-top:8px; }
+    .themeBtn.active { outline:2px solid var(--text); }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+      <h1>BookNook</h1>
+    </div>
+
+    <div class="card">
+      <h2 class="scheduleTitle">РАСПИСАНИЕ BOOKNOOK <span style="color:var(--deco)">✿</span></h2>
+      <div class="weekGrid">
+        <div class="dayCard">
+          <div class="dayHead"><span class="dayTitle">ПОНЕДЕЛЬНИК</span><span class="dayEmoji">🎀</span><span class="dayDate">06.04</span></div>
+          <ul class="dayList">
+            <li id="ev-mon-1" class="eventLine"><span class="eventText">10:00 Бронь читательского стола (тихий зал)</span><button class="secondary eventBtn" onclick="bookEventFromSchedule('ev-mon-1','table','ПОНЕДЕЛЬНИК',10,0,90,'Бронь читательского стола (тихий зал)')">Записаться</button></li>
+            <li id="ev-mon-2" class="eventLine"><span class="eventText">11:30 Бронь стола для работы с ноутбуком</span><button class="secondary eventBtn" onclick="bookEventFromSchedule('ev-mon-2','table','ПОНЕДЕЛЬНИК',11,30,90,'Бронь стола для работы с ноутбуком')">Записаться</button></li>
+            <li id="ev-mon-3" class="eventLine"><span class="eventText">19:00 Книжный клуб: «Фантастика 80-х»</span><button class="secondary eventBtn" onclick="bookEventFromSchedule('ev-mon-3','club','ПОНЕДЕЛЬНИК',19,0,90,'Книжный клуб: Фантастика 80-х')">Записаться</button></li>
+            <li id="ev-mon-4" class="eventLine"><span class="eventText">20:30 Индивидуальное занятие с библиотекарем</span><button class="secondary eventBtn" onclick="bookEventFromSchedule('ev-mon-4','librarian','ПОНЕДЕЛЬНИК',20,30,60,'Индивидуальное занятие с библиотекарем')">Записаться</button></li>
+          </ul>
+        </div>
+        <div class="dayCard">
+          <div class="dayHead"><span class="dayTitle">ВТОРНИК</span><span class="dayEmoji">🎀</span><span class="dayDate">07.04</span></div>
+          <ul class="dayList">
+            <li id="ev-tue-1" class="eventLine"><span class="eventText">10:00 Бронь редкой книги (только в зале)</span><button class="secondary eventBtn" onclick="bookEventFromSchedule('ev-tue-1','rareBook','ВТОРНИК',10,0,90,'Бронь редкой книги (только в зале)')">Записаться</button></li>
+            <li id="ev-tue-2" class="eventLine"><span class="eventText">12:00 Бронь стола + редкая книга (совмещённая)</span><button class="secondary eventBtn" onclick="bookEventFromSchedule('ev-tue-2','table','ВТОРНИК',12,0,90,'Бронь стола + редкая книга (совмещённая)')">Записаться</button></li>
+            <li id="ev-tue-3" class="eventLine"><span class="eventText">18:30 Лекция: «Как не потеряться в библиотеке»</span><button class="secondary eventBtn" onclick="bookEventFromSchedule('ev-tue-3','event','ВТОРНИК',18,30,90,'Лекция: Как не потеряться в библиотеке')">Записаться</button></li>
+            <li id="ev-tue-4" class="eventLine"><span class="eventText">20:00 Буккроссинг: вечер обмена книгами</span><button class="secondary eventBtn" onclick="bookEventFromSchedule('ev-tue-4','event','ВТОРНИК',20,0,90,'Буккроссинг: вечер обмена книгами')">Записаться</button></li>
+          </ul>
+        </div>
+        <div class="dayCard">
+          <div class="dayHead"><span class="dayTitle">СРЕДА</span><span class="dayEmoji">🎀</span><span class="dayDate">08.04</span></div>
+          <ul class="dayList">
+            <li id="ev-wed-1" class="eventLine"><span class="eventText">10:00 Бронь коворкинга для читателей</span><button class="secondary eventBtn" onclick="bookEventFromSchedule('ev-wed-1','club','СРЕДА',10,0,90,'Бронь коворкинга для читателей')">Записаться</button></li>
+            <li id="ev-wed-2" class="eventLine"><span class="eventText">11:30 Бронь стола с розеткой</span><button class="secondary eventBtn" onclick="bookEventFromSchedule('ev-wed-2','table','СРЕДА',11,30,90,'Бронь стола с розеткой')">Записаться</button></li>
+            <li id="ev-wed-3" class="eventLine"><span class="eventText">19:00 Книжный клуб: «Современная проза»</span><button class="secondary eventBtn" onclick="bookEventFromSchedule('ev-wed-3','club','СРЕДА',19,0,90,'Книжный клуб: Современная проза')">Записаться</button></li>
+            <li id="ev-wed-4" class="eventLine"><span class="eventText">20:30 Мастер-класс по поиску книг в каталоге</span><button class="secondary eventBtn" onclick="bookEventFromSchedule('ev-wed-4','event','СРЕДА',20,30,90,'Мастер-класс по поиску книг в каталоге')">Записаться</button></li>
+          </ul>
+        </div>
+        <div class="dayCard">
+          <div class="dayHead"><span class="dayTitle">ЧЕТВЕРГ</span><span class="dayEmoji">🎀</span><span class="dayDate">09.04</span></div>
+          <ul class="dayList">
+            <li id="ev-thu-1" class="eventLine"><span class="eventText">10:00 Бронь стола в вип-зоне</span><button class="secondary eventBtn" onclick="bookEventFromSchedule('ev-thu-1','table','ЧЕТВЕРГ',10,0,90,'Бронь стола в вип-зоне')">Записаться</button></li>
+            <li id="ev-thu-2" class="eventLine"><span class="eventText">12:00 Бронь редкой книги с доставкой к столу</span><button class="secondary eventBtn" onclick="bookEventFromSchedule('ev-thu-2','rareBook','ЧЕТВЕРГ',12,0,90,'Бронь редкой книги с доставкой к столу')">Записаться</button></li>
+            <li id="ev-thu-3" class="eventLine"><span class="eventText">19:00 Бронь стола</span><button class="secondary eventBtn" onclick="bookEventFromSchedule('ev-thu-3','table','ЧЕТВЕРГ',19,0,90,'Бронь стола')">Записаться</button></li>
+            <li id="ev-thu-4" class="eventLine"><span class="eventText">20:30 Занятие с библиотекарем: повторяющиеся события</span><button class="secondary eventBtn" onclick="bookEventFromSchedule('ev-thu-4','librarian','ЧЕТВЕРГ',20,30,60,'Занятие с библиотекарем: повторяющиеся события')">Записаться</button></li>
+          </ul>
+        </div>
+        <div class="dayCard">
+          <div class="dayHead"><span class="dayTitle">ПЯТНИЦА</span><span class="dayEmoji">🎀</span><span class="dayDate">10.04</span></div>
+          <ul class="dayList">
+            <li id="ev-fri-1" class="eventLine"><span class="eventText">11:00 Бронь стола + книга на дом</span><button class="secondary eventBtn" onclick="bookEventFromSchedule('ev-fri-1','table','ПЯТНИЦА',11,0,90,'Бронь стола + книга на дом')">Записаться</button></li>
+            <li id="ev-fri-2" class="eventLine"><span class="eventText">18:00 Книжный клуб для подростков</span><button class="secondary eventBtn" onclick="bookEventFromSchedule('ev-fri-2','club','ПЯТНИЦА',18,0,90,'Книжный клуб для подростков')">Записаться</button></li>
+            <li id="ev-fri-3" class="eventLine"><span class="eventText">19:30 Вечер настолок в библиотеке</span><button class="secondary eventBtn" onclick="bookEventFromSchedule('ev-fri-3','event','ПЯТНИЦА',19,30,90,'Вечер настолок в библиотеке')">Записаться</button></li>
+            <li id="ev-fri-4" class="eventLine"><span class="eventText">21:00 Бронь стола для ночной учёбы (до 23:00)</span><button class="secondary eventBtn" onclick="bookEventFromSchedule('ev-fri-4','table','ПЯТНИЦА',21,0,120,'Бронь стола для ночной учёбы (до 23:00)')">Записаться</button></li>
+          </ul>
+        </div>
+        <div class="dayCard">
+          <div class="dayHead"><span class="dayTitle">СУББОТА</span><span class="dayEmoji">🎀</span><span class="dayDate">11.04</span></div>
+          <ul class="dayList">
+            <li id="ev-sat-1" class="eventLine"><span class="eventText">13:00 Встреча с автором</span><button class="secondary eventBtn" onclick="bookEventFromSchedule('ev-sat-1','event','СУББОТА',13,0,90,'Встреча с автором')">Записаться</button></li>
+            <li id="ev-sat-2" class="eventLine"><span class="eventText">14:30 Автограф-сессия</span><button class="secondary eventBtn" onclick="bookEventFromSchedule('ev-sat-2','event','СУББОТА',14,30,90,'Автограф-сессия')">Записаться</button></li>
+            <li id="ev-sat-3" class="eventLine"><span class="eventText">16:00 Книжный клуб: «Классика»</span><button class="secondary eventBtn" onclick="bookEventFromSchedule('ev-sat-3','club','СУББОТА',16,0,90,'Книжный клуб: Классика')">Записаться</button></li>
+            <li id="ev-sat-4" class="eventLine"><span class="eventText">17:30 Бронь редкой книги (взрослые)</span><button class="secondary eventBtn" onclick="bookEventFromSchedule('ev-sat-4','rareBook','СУББОТА',17,30,90,'Бронь редкой книги (взрослые)')">Записаться</button></li>
+          </ul>
+        </div>
+        <div class="dayCard">
+          <div class="dayHead"><span class="dayTitle">ВОСКРЕСЕНЬЕ</span><span class="dayEmoji">🎀</span><span class="dayDate">12.04</span></div>
+          <ul class="dayList">
+            <li id="ev-sun-1" class="eventLine"><span class="eventText">13:00 Бронь стола для подготовки к экзаменам</span><button class="secondary eventBtn" onclick="bookEventFromSchedule('ev-sun-1','table','ВОСКРЕСЕНЬЕ',13,0,90,'Бронь стола для подготовки к экзаменам')">Записаться</button></li>
+            <li id="ev-sun-2" class="eventLine"><span class="eventText">14:30 Лекция: «История одной книги»</span><button class="secondary eventBtn" onclick="bookEventFromSchedule('ev-sun-2','event','ВОСКРЕСЕНЬЕ',14,30,90,'Лекция: История одной книги')">Записаться</button></li>
+            <li id="ev-sun-3" class="eventLine"><span class="eventText">16:00 Встреча с автором фэнтези</span><button class="secondary eventBtn" onclick="bookEventFromSchedule('ev-sun-3','event','ВОСКРЕСЕНЬЕ',16,0,90,'Встреча с автором фэнтези')">Записаться</button></li>
+            <li id="ev-sun-4" class="eventLine"><span class="eventText">17:30 Закрытие недели: чай с библиотекарем</span><button class="secondary eventBtn" onclick="bookEventFromSchedule('ev-sun-4','librarian','ВОСКРЕСЕНЬЕ',17,30,60,'Закрытие недели: чай с библиотекарем')">Записаться</button></li>
+          </ul>
+        </div>
+      </div>
+      <div class="statusLine" id="statusLine">Выберите день и нажмите "Забронировать из расписания".</div>
+    </div>
+
+    <div class="card">
+      <h2>1) Регистрация / вход</h2>
+      <div class="grid">
+        <label>Имя <input id="name" placeholder="Анастасия"></label>
+        <label>Email <input id="email" placeholder="reader@mail.com"></label>
+        <label>Пароль <input id="password" type="password" placeholder="******"></label>
+        <label>Роль
+          <select id="role">
+            <option value="reader">reader</option>
+            <option value="admin">admin</option>
+          </select>
+        </label>
+      </div>
+      <div class="row" style="margin-top:8px;">
+        <label class="row" style="width:auto;"><input id="cardVerified" type="checkbox" style="width:auto;margin:0 6px 0 0;">Подтвержден читательский билет</label>
+      </div>
+      <div class="row" style="margin-top:10px;">
+        <button onclick="registerUser()">Зарегистрироваться</button>
+        <button class="secondary" onclick="loginUser()">Войти</button>
+      </div>
+      <p id="authState" class="muted">Не авторизован</p>
+    </div>
+
+    <div class="card">
+      <h2>2) Ресурсы</h2>
+      <div class="grid">
+        <label>Название <input id="resourceName" placeholder="Тихий стол #3"></label>
+        <label>Тип
+          <select id="resourceType">
+            <option value="table">Читательский стол</option>
+            <option value="rareBook">Редкая книга</option>
+            <option value="club">Клубная комната</option>
+            <option value="librarian">Занятие с библиотекарем</option>
+            <option value="event">Событие (лекция/встреча)</option>
+          </select>
+        </label>
+      </div>
+      <div class="row" style="margin-top:10px;">
+        <button onclick="createResource()">Создать ресурс (только admin)</button>
+        <button class="secondary" onclick="createResourcesFromSchedule()">Создать ресурсы из расписания</button>
+        <button class="secondary" onclick="seedDemo()">Добавить демо-ресурсы</button>
+      </div>
+      <div id="resourceList" class="muted" style="margin-top:10px;"></div>
+    </div>
+
+    <div class="card">
+      <h2>3) Бронирование</h2>
+      <div class="grid">
+        <label>Ресурс
+          <select id="bookingResource"></select>
+        </label>
+        <label>Начало (локальное время) <input id="startAt" type="datetime-local"></label>
+        <label>Конец (локальное время) <input id="endAt" type="datetime-local"></label>
+        <label>Повторять недель <input id="recurringWeeks" type="number" min="0" max="12" value="0"></label>
+      </div>
+      <label style="margin-top:8px;display:block;">Тема / цель (для клуба обязательно)
+        <textarea id="purpose" placeholder="Тема книжного клуба"></textarea>
+      </label>
+      <div class="row" style="margin-top:10px;">
+        <button onclick="createBooking()">Создать бронь</button>
+      </div>
+      <p class="muted">Правила: до 2 броней в день, 1 редкая книга в неделю, пересечения запрещены.</p>
+    </div>
+
+    <div class="card">
+      <h2>Мои брони</h2>
+      <table>
+        <thead><tr><th>Ресурс</th><th>Период</th><th>Статус</th><th></th></tr></thead>
+        <tbody id="bookingsTable"></tbody>
+      </table>
+    </div>
+
+    <div class="card">
+      <h3>Быстрые действия</h3>
+      <div class="quickActions">
+        <button class="secondary" onclick="document.getElementById('name').focus()">Перейти к входу</button>
+        <button class="secondary" onclick="document.getElementById('resourceName').focus()">Создать ресурс</button>
+        <button class="secondary" onclick="document.getElementById('bookingResource').focus()">Создать бронь</button>
+        <button class="secondary" onclick="document.getElementById('bookingsTable').scrollIntoView({behavior:'smooth'})">Мои брони</button>
+        <button class="secondary" onclick="openUserWeekSchedule()">Моё расписание недели</button>
+      </div>
+      <div class="muted" style="margin-top:10px;">Сначала посмотрите расписание сверху, затем используйте эти действия.</div>
+    </div>
+    <div class="card" id="userWeekCard" style="display:none;">
+      <h3>Моё расписание на неделю</h3>
+      <div id="userWeekContent" class="muted">Пока нет записей.</div>
+    </div>
+
+    <div class="card">
+      <h3>Сервис</h3>
+      <div class="row" style="margin-top:10px;">
+        <button class="secondary" onclick="clearAllData()">Сбросить все данные</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Тема страницы</h3>
+      <div class="muted">Выберите понравившийся стиль интерфейса.</div>
+      <div class="themeButtons">
+        <button id="theme-pink" class="secondary themeBtn" onclick="setTheme('pink')">Розовая <span>🎀</span></button>
+        <button id="theme-lavender" class="secondary themeBtn" onclick="setTheme('lavender')">Лавандовая <span>🪻</span></button>
+        <button id="theme-yellow" class="secondary themeBtn" onclick="setTheme('yellow')">Желтая <span>🌼</span></button>
+        <button id="theme-blue" class="secondary themeBtn" onclick="setTheme('blue')">Синяя <span>🫐</span></button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const db = {
+      users: JSON.parse(localStorage.getItem("bn_users") || "[]"),
+      resources: JSON.parse(localStorage.getItem("bn_resources") || "[]"),
+      bookings: JSON.parse(localStorage.getItem("bn_bookings") || "[]"),
+      session: JSON.parse(localStorage.getItem("bn_session") || "null")
+    };
+    let pendingScheduleEventId = null;
+
+    function persist() {
+      localStorage.setItem("bn_users", JSON.stringify(db.users));
+      localStorage.setItem("bn_resources", JSON.stringify(db.resources));
+      localStorage.setItem("bn_bookings", JSON.stringify(db.bookings));
+      localStorage.setItem("bn_session", JSON.stringify(db.session));
+    }
+    function id() { return crypto.randomUUID(); }
+    function msg(text, type="ok") {
+      const color = type === "error" ? "danger" : type === "warn" ? "warnText" : "ok";
+      document.getElementById("statusLine").innerHTML = `<span class="${color}">${text}</span>`;
+    }
+    function currentUser() {
+      if (!db.session) return null;
+      return db.users.find(u => u.id === db.session.userId) || null;
+    }
+    function roleLabel(r){ return r === "admin" ? "admin" : "reader"; }
+    function resourceRules(type){
+      if(type === "table") return {maxHours:4, requiresCard:false, title:"Читательский стол"};
+      if(type === "rareBook") return {maxHours:2, requiresCard:true, title:"Редкая книга"};
+      if(type === "librarian") return {maxHours:2, requiresCard:false, title:"Занятие с библиотекарем"};
+      if(type === "event") return {maxHours:3, requiresCard:false, title:"Событие"};
+      return {maxHours:4, requiresCard:false, title:"Клубная комната"};
+    }
+    function overlap(a1,a2,b1,b2){ return a1 < b2 && b1 < a2; }
+    function toDate(v){ return new Date(v); }
+    function weekKey(d){
+      const date = new Date(d);
+      const day = date.getDay();
+      const diff = date.getDate() - day;
+      const weekStart = new Date(date.setDate(diff));
+      return `${weekStart.getFullYear()}-${weekStart.getMonth()+1}-${weekStart.getDate()}`;
+    }
+
+    function registerUser(){
+      const name = document.getElementById("name").value.trim();
+      const email = document.getElementById("email").value.trim().toLowerCase();
+      const password = document.getElementById("password").value;
+      const role = document.getElementById("role").value;
+      const cardVerified = document.getElementById("cardVerified").checked;
+      if(!name || !email || password.length < 4){ return msg("Введите корректные данные.", "error"); }
+      if(db.users.some(u => u.email === email)){ return msg("Пользователь уже существует.", "error"); }
+      const user = { id:id(), name, email, password, role, cardVerified };
+      db.users.push(user);
+      db.session = { userId: user.id };
+      persist(); renderAll();
+      msg(`Пользователь ${name} создан и авторизован.`);
+    }
+
+    function loginUser(){
+      const email = document.getElementById("email").value.trim().toLowerCase();
+      const password = document.getElementById("password").value;
+      const user = db.users.find(u => u.email === email && u.password === password);
+      if(!user){ return msg("Неверный email или пароль.", "error"); }
+      db.session = { userId: user.id };
+      persist(); renderAll();
+      msg(`Вход выполнен: ${user.name}`);
+    }
+
+    function createResource(){
+      const user = currentUser();
+      if(!user) return msg("Сначала войдите.", "error");
+      if(user.role !== "admin") return msg("Только admin может создавать ресурсы.", "error");
+      const name = document.getElementById("resourceName").value.trim();
+      const type = document.getElementById("resourceType").value;
+      if(!name) return msg("Введите название ресурса.", "error");
+      db.resources.push({ id:id(), name, type, ...resourceRules(type) });
+      persist(); renderAll();
+      msg(`Ресурс "${name}" создан.`);
+    }
+
+    function seedDemo(){
+      const user = currentUser();
+      if(!user || user.role !== "admin") return msg("Для демо-ресурсов войдите как admin.", "error");
+      if(db.resources.length) return msg("Ресурсы уже есть.", "warn");
+      [
+        {name:"Стол A1", type:"table"},
+        {name:"Стол A2", type:"table"},
+        {name:"Редкая книга: Достоевский 1866", type:"rareBook"},
+        {name:"Комната книжного клуба", type:"club"}
+      ].forEach(r => db.resources.push({id:id(), ...r, ...resourceRules(r.type)}));
+      persist(); renderAll(); msg("Демо-ресурсы добавлены.");
+    }
+    function createResourcesFromSchedule(){
+      const user = currentUser();
+      if(!user || user.role !== "admin") return msg("Для создания ресурсов войдите как admin.", "error");
+      const scheduleResources = [
+        { name:"Тихий стол #1", type:"table" },
+        { name:"Стол с розеткой #2", type:"table" },
+        { name:"VIP-стол #1", type:"table" },
+        { name:"Стол для ночной учебы", type:"table" },
+        { name:"Редкая книга: Архивный фонд", type:"rareBook" },
+        { name:"Редкая книга: Классика XIX века", type:"rareBook" },
+        { name:"Клубная комната", type:"club" },
+        { name:"Коворкинг-зона читателей", type:"club" },
+        { name:"Кабинет библиотекаря", type:"librarian" },
+        { name:"Лекционный зал", type:"event" },
+        { name:"Зал встреч с авторами", type:"event" }
+      ];
+      let added = 0;
+      for (const r of scheduleResources){
+        const exists = db.resources.some(x => x.name.toLowerCase() === r.name.toLowerCase() && x.type === r.type);
+        if (!exists){
+          db.resources.push({ id:id(), ...r, ...resourceRules(r.type) });
+          added++;
+        }
+      }
+      persist(); renderAll();
+      msg(added > 0 ? `Создано ресурсов из расписания: ${added}.` : "Все ресурсы из расписания уже созданы.", added > 0 ? "ok" : "warn");
+    }
+
+    function createBooking(){
+      const user = currentUser();
+      if(!user) return msg("Сначала войдите.", "error");
+      const resourceId = document.getElementById("bookingResource").value;
+      const startRaw = document.getElementById("startAt").value;
+      const endRaw = document.getElementById("endAt").value;
+      const purpose = document.getElementById("purpose").value.trim();
+      const recurringWeeks = Number(document.getElementById("recurringWeeks").value || 0);
+      const resource = db.resources.find(r => r.id === resourceId);
+      if(!resource) return msg("Выберите ресурс.", "error");
+      if(!startRaw || !endRaw) return msg("Укажите время.", "error");
+
+      const series = [];
+      for(let i=0;i<=recurringWeeks;i++){
+        const start = new Date(startRaw); start.setDate(start.getDate()+7*i);
+        const end = new Date(endRaw); end.setDate(end.getDate()+7*i);
+        series.push({start,end});
+      }
+
+      for(const item of series){
+        const {start,end} = item;
+        if(!(end > start)) return msg("Конец должен быть позже начала.", "error");
+        const hours = (end - start) / 36e5;
+        if(hours > resource.maxHours) return msg(`Для "${resource.title}" максимум ${resource.maxHours}ч.`, "error");
+        if(resource.requiresCard && !user.cardVerified) return msg("Для редкой книги нужен подтвержденный билет.", "error");
+        if(resource.type === "club" && !purpose) return msg("Для клуба нужно описание темы.", "error");
+
+        const userBookingsDay = db.bookings.filter(b =>
+          b.userId === user.id && b.status === "active" &&
+          new Date(b.start).toDateString() === start.toDateString()
+        );
+        if(userBookingsDay.length >= 2) return msg("Лимит: не более 2 броней в день.", "error");
+
+        if(resource.type === "rareBook"){
+          const sameWeekRare = db.bookings.filter(b =>
+            b.userId === user.id && b.status === "active" && b.resourceType === "rareBook" &&
+            weekKey(new Date(b.start)) === weekKey(start)
+          );
+          if(sameWeekRare.length >= 1) return msg("Лимит: не более 1 редкой книги в неделю.", "error");
+        }
+
+        const resourceConflicts = db.bookings.some(b =>
+          b.status === "active" && b.resourceId === resource.id &&
+          overlap(new Date(b.start), new Date(b.end), start, end)
+        );
+        if(resourceConflicts) return msg("Это время уже занято для выбранного ресурса.", "error");
+
+        const tableConflict = db.bookings.some(b =>
+          b.status === "active" && b.userId === user.id &&
+          b.resourceType === "table" && resource.type === "table" &&
+          overlap(new Date(b.start), new Date(b.end), start, end)
+        );
+        if(tableConflict) return msg("Нельзя забронировать 2 стола одновременно.", "error");
+      }
+
+      for(const item of series){
+        db.bookings.push({
+          id:id(), userId:user.id, resourceId:resource.id, resourceName:resource.name, resourceType:resource.type,
+          start:item.start.toISOString(), end:item.end.toISOString(), purpose, recurringWeeks, status:"active"
+        });
+      }
+      persist(); renderAll();
+      if (pendingScheduleEventId) {
+        markEventBooked(pendingScheduleEventId);
+        pendingScheduleEventId = null;
+      }
+      msg(`Создано бронирований: ${series.length}`);
+    }
+
+    function cancelBooking(bookingId){
+      const user = currentUser();
+      const b = db.bookings.find(x => x.id === bookingId);
+      if(!user || !b) return;
+      if(b.userId !== user.id && user.role !== "admin") return msg("Можно отменять только свои брони.", "error");
+      b.status = "cancelled";
+      persist(); renderAll();
+      msg("Бронь отменена.", "warn");
+    }
+
+    function renderResources(){
+      const list = document.getElementById("resourceList");
+      const select = document.getElementById("bookingResource");
+      if(!db.resources.length){
+        list.innerHTML = `<span class="muted">Ресурсов пока нет.</span>`;
+        select.innerHTML = "";
+        return;
+      }
+      list.innerHTML = db.resources.map(r =>
+        `<div class="pill">${r.title}: ${r.name} (до ${r.maxHours}ч)</div>`
+      ).join(" ");
+      select.innerHTML = db.resources.map(r =>
+        `<option value="${r.id}">${r.title} — ${r.name}</option>`
+      ).join("");
+    }
+
+    function renderAuth(){
+      const user = currentUser();
+      document.getElementById("authState").innerHTML = user
+        ? `Вошли как <b>${user.name}</b> (${roleLabel(user.role)}) ${user.cardVerified ? "• билет подтвержден" : ""}`
+        : "Не авторизован";
+    }
+
+    function renderBookings(){
+      const user = currentUser();
+      const tbody = document.getElementById("bookingsTable");
+      if(!user){ tbody.innerHTML = `<tr><td colspan="4" class="muted">Войдите, чтобы видеть брони.</td></tr>`; return; }
+      const rows = db.bookings
+        .filter(b => b.userId === user.id || user.role === "admin")
+        .sort((a,b) => new Date(a.start) - new Date(b.start));
+      if(!rows.length){ tbody.innerHTML = `<tr><td colspan="4" class="muted">Броней пока нет.</td></tr>`; return; }
+      tbody.innerHTML = rows.map(b => `
+        <tr>
+          <td>${b.resourceName}<div class="muted">${b.resourceType}</div></td>
+          <td>${new Date(b.start).toLocaleString()}<br>${new Date(b.end).toLocaleString()}</td>
+          <td>${b.status === "active" ? '<span class="ok">active</span>' : '<span class="danger">cancelled</span>'}</td>
+          <td>${b.status === "active" ? `<button class="warn" onclick="cancelBooking('${b.id}')">Отменить</button>` : ""}</td>
+        </tr>
+      `).join("");
+    }
+
+    function renderAll(){ renderAuth(); renderResources(); renderBookings(); }
+    function setTheme(theme){
+      const normalized = theme === "pink" ? "" : theme;
+      if (normalized) document.body.setAttribute("data-theme", normalized);
+      else document.body.removeAttribute("data-theme");
+      localStorage.setItem("bn_theme", theme);
+      const emojiByTheme = { pink: "🎀", lavender: "🪻", yellow: "🌼", blue: "🫐" };
+      const emoji = emojiByTheme[theme] || "🎀";
+      document.querySelectorAll(".dayEmoji").forEach(el => el.textContent = emoji);
+      document.querySelectorAll(".themeBtn").forEach(btn => btn.classList.remove("active"));
+      const active = document.getElementById(`theme-${theme}`);
+      if (active) active.classList.add("active");
+      msg(`Тема переключена: ${theme}.`);
+    }
+    function loadTheme(){
+      const saved = localStorage.getItem("bn_theme") || "pink";
+      setTheme(saved);
+    }
+    function clearAllData(){
+      localStorage.removeItem("bn_users");
+      localStorage.removeItem("bn_resources");
+      localStorage.removeItem("bn_bookings");
+      localStorage.removeItem("bn_session");
+      db.users = [];
+      db.resources = [];
+      db.bookings = [];
+      db.session = null;
+      renderAll();
+      msg("Все данные очищены.", "warn");
+    }
+    function bookEventFromSchedule(eventId, targetType, dayRu, hour, minute, durationMin, purpose){
+      if(!db.resources.length){
+        msg("Сначала добавьте ресурсы (кнопка 'Добавить демо-ресурсы').", "warn");
+        return;
+      }
+      pendingScheduleEventId = eventId;
+      const match = db.resources.find(r => r.type === targetType) || db.resources[0];
+      document.getElementById("bookingResource").value = match.id;
+      const dayMap = { "ПОНЕДЕЛЬНИК":1, "ВТОРНИК":2, "СРЕДА":3, "ЧЕТВЕРГ":4, "ПЯТНИЦА":5, "СУББОТА":6, "ВОСКРЕСЕНЬЕ":0 };
+      const targetDay = dayMap[dayRu];
+      const start = new Date();
+      const diff = (targetDay - start.getDay() + 7) % 7;
+      start.setDate(start.getDate() + diff);
+      start.setHours(hour, minute, 0, 0);
+      const end = new Date(start.getTime() + durationMin * 60000);
+      document.getElementById("startAt").value = new Date(start.getTime() - start.getTimezoneOffset() * 60000).toISOString().slice(0,16);
+      document.getElementById("endAt").value = new Date(end.getTime() - end.getTimezoneOffset() * 60000).toISOString().slice(0,16);
+      document.getElementById("purpose").value = purpose;
+      document.getElementById("recurringWeeks").value = "0";
+      document.getElementById("bookingResource").scrollIntoView({behavior:"smooth", block:"center"});
+      msg(`Данные подставлены из расписания: ${dayRu}, ${hour.toString().padStart(2,"0")}:${minute.toString().padStart(2,"0")}.`);
+    }
+    function markEventBooked(eventId){
+      const eventRow = document.getElementById(eventId);
+      if(!eventRow) return;
+      eventRow.classList.add("booked");
+      const textEl = eventRow.querySelector(".eventText");
+      if (textEl && !textEl.querySelector(".bookedMark")) {
+        const mark = document.createElement("span");
+        mark.className = "bookedMark fadePop";
+        mark.textContent = "✨ Записано";
+        textEl.appendChild(mark);
+      }
+      const dayCard = eventRow.closest(".dayCard");
+      if (dayCard) {
+        dayCard.classList.remove("jump");
+        void dayCard.offsetWidth;
+        dayCard.classList.add("jump");
+      }
+    }
+    function openUserWeekSchedule(){
+      const user = currentUser();
+      const card = document.getElementById("userWeekCard");
+      const content = document.getElementById("userWeekContent");
+      if(!user){
+        card.style.display = "block";
+        content.innerHTML = "<span class='danger'>Сначала войдите в систему.</span>";
+        card.scrollIntoView({behavior:"smooth", block:"center"});
+        return;
+      }
+      const dayNames = ["Воскресенье","Понедельник","Вторник","Среда","Четверг","Пятница","Суббота"];
+      const my = db.bookings
+        .filter(b => b.userId === user.id && b.status === "active")
+        .sort((a,b) => new Date(a.start) - new Date(b.start));
+      if(!my.length){
+        card.style.display = "block";
+        content.innerHTML = "У вас пока нет записей на мероприятия.";
+        card.scrollIntoView({behavior:"smooth", block:"center"});
+        return;
+      }
+      const grouped = {};
+      for (const b of my){
+        const d = new Date(b.start);
+        const key = dayNames[d.getDay()];
+        if(!grouped[key]) grouped[key] = [];
+        grouped[key].push(b);
+      }
+      const orderedDays = ["Понедельник","Вторник","Среда","Четверг","Пятница","Суббота","Воскресенье"];
+      content.innerHTML = `<div class="weekUserGrid">${
+        orderedDays
+          .filter(day => grouped[day] && grouped[day].length)
+          .map(day => `<div class="miniDay"><h4>${day}</h4><ul>${
+            grouped[day].map(b => `<li>${new Date(b.start).toLocaleTimeString([], {hour:"2-digit", minute:"2-digit"})} — ${b.purpose || b.resourceName}</li>`).join("")
+          }</ul></div>`).join("")
+      }</div>`;
+      card.style.display = "block";
+      card.scrollIntoView({behavior:"smooth", block:"center"});
+    }
+    renderAll();
+    loadTheme();
+  </script>
+</body>
+</html>
